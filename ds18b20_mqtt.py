@@ -36,6 +36,17 @@ def version_installee():
     return "inconnue"
 
 
+def version_numerique(version):
+    """'1.2.3' -> 10203 (majeur*10000 + mineur*100 + correctif), None si illisible."""
+    try:
+        majeur, mineur, correctif = (int(p) for p in version.split("."))
+    except ValueError:
+        return None
+    if not (0 <= mineur < 100 and 0 <= correctif < 100):
+        return None
+    return majeur * 10000 + mineur * 100 + correctif
+
+
 def charger_config():
     conf = configparser.ConfigParser()
     if not conf.read(FICHIER_CONF):
@@ -61,6 +72,8 @@ RETAIN = C.getboolean("retain", False)
 DISPONIBILITE = C.getboolean("disponibilite", False)
 TOPIC_STATUT = f"{PREFIXE}/status"
 VERSION = version_installee()
+# Envoyée en nombre car la colonne `valeur` de la base MariaDB est un double
+VERSION_NUM = version_numerique(VERSION)
 
 arret = threading.Event()
 
@@ -127,7 +140,9 @@ def creer_client():
 
 
 def publier(client, ident, temp):
-    message = {"capteur": ident, "temp": round(temp, 2), "ts": int(time.time()), "version": VERSION}
+    message = {"capteur": ident, "temp": round(temp, 2), "ts": int(time.time())}
+    if VERSION_NUM is not None:
+        message["version"] = VERSION_NUM
     info = client.publish(f"{PREFIXE}/{ident}", json.dumps(message), qos=1, retain=RETAIN)
     if info.rc == mqtt.MQTT_ERR_SUCCESS:
         print(f"{ident} : {temp:.2f} °C publié", flush=True)
