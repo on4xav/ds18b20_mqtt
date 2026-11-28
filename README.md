@@ -23,13 +23,12 @@ Puis renseigner `host`, `user` et `password`. Les options `retain` et
 Topic `<prefixe>/<id-capteur>`, QoS 1 :
 
 ```json
-{"capteur": "28-0123456789ab", "temp": 21.56, "ts": 1764316800, "version": 10300}
+{"capteur": "28-0123456789ab", "temp": 21.56, "ts": 1764316800, "version": 1.4}
 ```
 
 `version` est la version installée (lue dans `ds18b20_mqtt_version.txt` au
-démarrage) sous forme de nombre : majeur × 10000 + mineur × 100 + correctif,
-soit `10300` pour 1.3.0. Les parties mineur et correctif doivent rester
-inférieures à 100. Le champ est omis si la version est inconnue.
+démarrage), envoyée comme nombre. Le champ est omis si la version est
+inconnue ou mal formée.
 
 Avec `disponibilite = true`, le statut `online` / `offline` est publié sur
 `<prefixe>/status` (retenu, avec LWT en cas de coupure).
@@ -78,5 +77,6 @@ systemctl list-timers ds18b20-maj.timer # prochaine vérification
 
 ## Publier une nouvelle version
 
-Modifier `VERSION` (ex. `1.2.0`), committer et pousser sur `main` :
-les Pi l'installent à la vérification suivante.
+Modifier `VERSION` au format `X.Y` avec un seul chiffre après le point
+(1.4, 1.5 … 1.9, puis 2.0), committer et pousser sur `main` : les Pi
+l'installent à la vérification suivante.

@@ -37,14 +37,18 @@ def version_installee():
 
 
 def version_numerique(version):
-    """'1.2.3' -> 10203 (majeur*10000 + mineur*100 + correctif), None si illisible."""
+    """'1.4' -> 1.4, None si illisible.
+
+    Le mineur va de 0 à 9 (après 1.9 vient 2.0) : sinon 1.10 donnerait
+    le même nombre que 1.1.
+    """
     try:
-        majeur, mineur, correctif = (int(p) for p in version.split("."))
+        majeur, mineur = (int(p) for p in version.split("."))
     except ValueError:
         return None
-    if not (0 <= mineur < 100 and 0 <= correctif < 100):
+    if majeur < 0 or not 0 <= mineur <= 9:
         return None
-    return majeur * 10000 + mineur * 100 + correctif
+    return round(majeur + mineur / 10, 1)
 
 
 def charger_config():
