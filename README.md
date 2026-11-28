@@ -23,8 +23,11 @@ Puis renseigner `host`, `user` et `password`. Les options `retain` et
 Topic `<prefixe>/<id-capteur>`, QoS 1 :
 
 ```json
-{"capteur": "28-0123456789ab", "temp": 21.56, "ts": 1764316800}
+{"capteur": "28-0123456789ab", "temp": 21.56, "ts": 1764316800, "version": "1.2.0"}
 ```
+
+`version` est lue dans `ds18b20_mqtt_version.txt` au démarrage
+(`inconnue` si le fichier est absent).
 
 Avec `disponibilite = true`, le statut `online` / `offline` est publié sur
 `<prefixe>/status` (retenu, avec LWT en cas de coupure).

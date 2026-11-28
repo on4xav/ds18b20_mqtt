@@ -60,6 +60,7 @@ CLIENT_ID = C.get("client_id", "pi-zero")
 RETAIN = C.getboolean("retain", False)
 DISPONIBILITE = C.getboolean("disponibilite", False)
 TOPIC_STATUT = f"{PREFIXE}/status"
+VERSION = version_installee()
 
 arret = threading.Event()
 
@@ -126,7 +127,7 @@ def creer_client():
 
 
 def publier(client, ident, temp):
-    message = {"capteur": ident, "temp": round(temp, 2), "ts": int(time.time())}
+    message = {"capteur": ident, "temp": round(temp, 2), "ts": int(time.time()), "version": VERSION}
     info = client.publish(f"{PREFIXE}/{ident}", json.dumps(message), qos=1, retain=RETAIN)
     if info.rc == mqtt.MQTT_ERR_SUCCESS:
         print(f"{ident} : {temp:.2f} °C publié", flush=True)
@@ -151,7 +152,7 @@ def arreter_client(client):
 def main():
     signal.signal(signal.SIGTERM, demander_arret)  # systemctl stop
     signal.signal(signal.SIGINT, demander_arret)   # Ctrl+C
-    print(f"ds18b20_mqtt version {version_installee()}", flush=True)
+    print(f"ds18b20_mqtt version {VERSION}", flush=True)
     client = creer_client()
     try:
         while not arret.is_set():
