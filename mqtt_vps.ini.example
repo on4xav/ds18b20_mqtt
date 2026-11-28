@@ -1,0 +1,16 @@
+# Copier vers ~/.mqtt_vps.ini puis : chmod 600 ~/.mqtt_vps.ini
+[mqtt]
+host = broker.example.com
+port = 8883
+user = utilisateur
+password = changez-moi
+# Intervalle entre deux mesures, en secondes
+intervalle = 600
+prefixe = pizero/ds18b20
+client_id = pi-zero
+
+# Options facultatives (désactivées par défaut)
+# retain : le broker conserve la dernière mesure pour les nouveaux abonnés
+retain = false
+# disponibilite : publie online/offline (avec LWT) sur <prefixe>/status
+disponibilite = false
