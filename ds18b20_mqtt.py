@@ -20,6 +20,20 @@ BASE_DIR = "/sys/bus/w1/devices/"
 ESSAIS_MAX = 3
 PAUSE_ESSAI_S = 0.2
 FICHIER_CONF = os.path.expanduser("~/.mqtt_vps.ini")
+# Écrit par maj.sh à côté du script installé
+FICHIER_VERSION = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ds18b20_mqtt_version.txt")
+
+
+def version_installee():
+    try:
+        with open(FICHIER_VERSION, "r") as f:
+            for ligne in f:
+                cle, _, valeur = ligne.partition(":")
+                if cle.strip() == "version":
+                    return valeur.strip()
+    except OSError:
+        pass
+    return "inconnue"
 
 
 def charger_config():
@@ -137,6 +151,7 @@ def arreter_client(client):
 def main():
     signal.signal(signal.SIGTERM, demander_arret)  # systemctl stop
     signal.signal(signal.SIGINT, demander_arret)   # Ctrl+C
+    print(f"ds18b20_mqtt version {version_installee()}", flush=True)
     client = creer_client()
     try:
         while not arret.is_set():

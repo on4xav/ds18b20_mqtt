@@ -36,3 +36,42 @@ python3 ds18b20_mqtt.py
 ```
 
 Le script s'arrête proprement sur Ctrl+C ou `systemctl stop` (SIGTERM).
+
+## Installation et mise à jour automatique
+
+Le dépôt est cloné dans `/home/pi/ds18b20_mqtt` ; le script exécuté est la
+copie `/home/pi/ds18b20_mqtt.py`, tenue à jour par `maj.sh`.
+
+```sh
+cd /home/pi
+git clone https://github.com/on4xav/ds18b20_mqtt.git
+sudo bash ds18b20_mqtt/installer.sh
+```
+
+L'installateur crée le timer systemd `ds18b20-maj.timer`, qui vérifie GitHub
+5 minutes après le démarrage puis toutes les 6 heures. S'il y a un nouveau
+commit, `maj.sh` :
+
+1. récupère le dépôt (avance rapide uniquement) ;
+2. vérifie la syntaxe du script ;
+3. copie `ds18b20_mqtt.py` dans `/home/pi` (l'ancien est gardé en `.bak`) ;
+4. redémarre le service systemd qui lance le script (détecté automatiquement,
+   ou passé en argument : `sudo bash installer.sh nom_du_service`) ;
+5. remet l'ancienne version en place si le service ne redémarre pas ;
+6. écrit `/home/pi/ds18b20_mqtt_version.txt`.
+
+Le service doit lancer `/home/pi/ds18b20_mqtt.py` (pas la copie du dépôt).
+
+Commandes utiles :
+
+```sh
+cat ~/ds18b20_mqtt_version.txt          # version installée
+sudo systemctl start ds18b20-maj        # vérifier tout de suite
+journalctl -u ds18b20-maj -n 20         # journal des mises à jour
+systemctl list-timers ds18b20-maj.timer # prochaine vérification
+```
+
+## Publier une nouvelle version
+
+Modifier `VERSION` (ex. `1.2.0`), committer et pousser sur `main` :
+les Pi l'installent à la vérification suivante.
