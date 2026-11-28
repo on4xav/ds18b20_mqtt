@@ -3,5 +3,3 @@ __pycache__/
 *.ini
 !*.ini.example
 .claude/
-esp32/ds18b20_mqtt/certificats.h
-esp32/ds18b20_mqtt/build/
