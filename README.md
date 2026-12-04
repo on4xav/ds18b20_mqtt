@@ -3,6 +3,9 @@
 Lit les sondes de température DS18B20 (bus 1-Wire) d'un Raspberry Pi et publie
 les mesures en MQTT sur TLS vers un broker distant.
 
+Une version ESP32 (croquis Arduino, mêmes messages) est dans le dépôt
+[on4xav/Esp32](https://github.com/on4xav/Esp32).
+
 ## Prérequis
 
 - Raspberry Pi avec le 1-Wire activé (`dtoverlay=w1-gpio` dans `/boot/config.txt`)
